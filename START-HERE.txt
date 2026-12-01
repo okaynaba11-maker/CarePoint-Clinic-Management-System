@@ -1,0 +1,34 @@
+CAREPOINT CLINIC MANAGEMENT SYSTEM — THREE USER ROLES
+
+1. Open the project folder in VS Code.
+2. Open Terminal 1:
+   cd backend
+   npm.cmd install
+   Copy-Item .env.example .env
+   npm.cmd run dev
+3. Open Terminal 2:
+   cd frontend
+   npm.cmd install
+   Copy-Item .env.example .env
+   npm.cmd run dev
+4. Open http://localhost:5173
+5. Keep both terminals running.
+
+DEMO LOGINS (password for all: Clinic123!)
+Receptionist/Admin: admin@clinic.test
+Doctor: doctor@clinic.test
+Patient/User: patient@clinic.test
+
+PATIENT FEATURES
+- Self-registration and login
+- Browse doctor profiles, specializations, and weekly clinic hours
+- Check 30-minute slots for a chosen date
+- Submit appointment request (Pending until Admin confirms)
+- View, reschedule, or cancel own eligible appointments
+- Update own profile and view own consultation summaries
+
+IMPORTANT FOR UPGRADING AN EARLIER CAREPOINT PROJECT
+Stop both development servers and back up backend/data/clinic.db before copying the updated source. Preserve your existing backend/.env and frontend/.env files. The new backend migrates the previous Admin/Doctor accounts to support the Patient role. Run npm.cmd install in both backend and frontend after updating, then restart both servers.
+
+See README.md for full setup, roles, API endpoints, testing, presentation notes, and Vercel deployment.
+See docs/clinic-system-flowchart.png for the updated three-role flowchart.

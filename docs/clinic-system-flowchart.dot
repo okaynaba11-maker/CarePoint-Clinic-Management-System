@@ -1,0 +1,92 @@
+digraph CarePointClinic {
+  graph [rankdir=TB, bgcolor="white", pad="0.28", nodesep="0.42", ranksep="0.55", fontname="Arial", label="CAREPOINT CLINIC MANAGEMENT SYSTEM — THREE-ROLE SYSTEM FLOWCHART", labelloc=t, fontsize=20];
+  node [shape=box, style="rounded,filled", fillcolor="#FFF5F5", color="#BD7777", fontname="Arial", fontsize=10, margin="0.17,0.11"];
+  edge [fontname="Arial", fontsize=9, color="#64748B", arrowsize=0.72];
+
+  start [shape=oval, label="START", fillcolor="#F1F5F9", color="#94A3B8"];
+  open [label="Open CarePoint Website"];
+  account [shape=diamond, label="Existing account?", fillcolor="#FEF3C7", color="#D97706"];
+  register [label="PATIENT REGISTRATION\nSubmit name, email, contact details, password"];
+  create [label="Validate registration\nCreate patient profile + patient login account"];
+  login [label="Login with email and password"];
+  credentials [shape=diamond, label="Credentials valid?", fillcolor="#FEF3C7", color="#D97706"];
+  role [shape=diamond, label="Identify role", fillcolor="#FEF3C7", color="#D97706"];
+
+  admin [label="RECEPTIONIST / ADMIN\nDashboard", fillcolor="#FCE7E7"];
+  adminPatients [label="Manage patient records\nCreate • View • Update • Delete"];
+  adminSchedules [label="Manage doctor schedules\nPublish weekly clinic hours"];
+  adminQueue [label="Review appointment requests\nPending patient bookings"];
+  approve [shape=diamond, label="Confirm request?", fillcolor="#FEF3C7", color="#D97706"];
+  confirm [label="Confirm appointment\nStatus = Confirmed", fillcolor="#DCFCE7", color="#16A34A"];
+  reject [label="Cancel request\nStatus = Cancelled", fillcolor="#FEE2E2", color="#DC2626"];
+
+  doctor [label="DOCTOR\nDashboard", fillcolor="#DBEAFE", color="#3B82F6"];
+  doctorAppointments [label="View assigned appointments\nOnly this doctor's visits"];
+  startVisit [label="Start confirmed visit\nStatus = In Progress"];
+  consultation [label="Record consultation\nDiagnosis • Notes • Prescription"];
+  validConsult [shape=diamond, label="Required assessment\nprovided?", fillcolor="#FEF3C7", color="#D97706"];
+  saveConsult [label="Save consultation\nStatus = Completed", fillcolor="#DCFCE7", color="#16A34A"];
+
+  patient [label="PATIENT / USER\nPatient Portal", fillcolor="#EDE9FE", color="#8B5CF6"];
+  directory [label="Browse doctor directory\nView specializations + weekly schedules"];
+  select [label="Choose doctor + date"];
+  slots [label="Show available 30-minute time slots"];
+  available [shape=diamond, label="Selected slot available?", fillcolor="#FEF3C7", color="#D97706"];
+  noSlot [label="Show unavailable slot message\nChoose another date or time", fillcolor="#FEE2E2", color="#DC2626"];
+  request [label="Submit appointment request\nReason for visit + selected time"];
+  pending [label="Save appointment\nStatus = Pending", fillcolor="#FEF3C7", color="#D97706"];
+  myBookings [label="My appointments\nView • Reschedule • Cancel"];
+  profile [label="Manage own profile\nView own consultation history"];
+
+  api [label="Axios HTTP Request / Response\nReact Frontend ↔ Express API", fillcolor="#E0E7FF", color="#6366F1"];
+  auth [label="JWT Authentication + Role Authorization\nValidation • Availability checks • Business rules", fillcolor="#E0E7FF", color="#6366F1"];
+  db [shape=cylinder, label="SQLITE DATABASE\nUsers • Patients • Doctors\nSchedules • Appointments • Consultations", fillcolor="#ECFDF5", color="#16A34A"];
+  response [label="Return saved records / status\nRefresh role-specific interface", fillcolor="#F1F5F9", color="#94A3B8"];
+  end [shape=oval, label="END / LOGOUT", fillcolor="#F1F5F9", color="#94A3B8"];
+  error [label="Show validation / login error\nAllow user to correct and retry", fillcolor="#FEE2E2", color="#DC2626"];
+
+  start -> open -> account;
+  account -> register [label="No"];
+  register -> create -> login;
+  account -> login [label="Yes"];
+  login -> credentials;
+  credentials -> role [label="Yes"];
+  credentials -> error [label="No"];
+  error -> login;
+  role -> admin [label="Admin"];
+  role -> doctor [label="Doctor"];
+  role -> patient [label="Patient"];
+
+  admin -> adminPatients -> adminSchedules -> adminQueue -> approve;
+  approve -> confirm [label="Yes"];
+  approve -> reject [label="No"];
+  confirm -> doctorAppointments;
+  doctor -> doctorAppointments;
+  doctorAppointments -> startVisit -> consultation -> validConsult;
+  validConsult -> saveConsult [label="Yes"];
+  validConsult -> error [label="No"];
+
+  patient -> directory -> select -> slots -> available;
+  available -> request [label="Yes"];
+  available -> noSlot [label="No"];
+  noSlot -> select [label="Try another slot"];
+  request -> pending -> adminQueue;
+  patient -> myBookings;
+  myBookings -> select [label="Reschedule"];
+  myBookings -> profile;
+  saveConsult -> profile [label="Patient reviews history", style=dashed];
+  reject -> myBookings [style=dashed, label="Updated status"];
+  confirm -> myBookings [style=dashed, label="Updated status"];
+
+  adminPatients -> api;
+  adminSchedules -> api;
+  pending -> api;
+  saveConsult -> api;
+  profile -> api;
+  api -> auth -> db;
+  db -> response -> api [style=dashed, label="Database result"];
+  response -> end;
+  pending -> myBookings [style=dashed, label="Track request"];
+  {rank=same; admin; doctor; patient}
+  {rank=same; adminPatients; doctorAppointments; directory}
+}
